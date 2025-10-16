@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<body>
+<!-- Футер -->
+<footer th:fragment="footer">
+    <div class="container-fluid bg-dark text-light mt-5">
+        <div class="container py-4">
+            <div class="row">
+                <!-- Информация о системе -->
+                <div class="col-md-4">
+                    <h5 class="mb-3">
+                        <i class="fas fa-hand-holding-usd"></i> Кредитная система
+                    </h5>
+                    <p class="mb-2">Профессиональная система управления кредитными заявками</p>
+                    <p class="text-muted small">
+                        <i class="fas fa-clock"></i> Работаем: Пн-Пт 9:00-18:00
+                    </p>
+                </div>
+
+                <!-- Быстрые ссылки -->
+                <div class="col-md-4">
+                    <h5 class="mb-3">Быстрые ссылки</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <a href="/" class="text-light text-decoration-none">
+                                <i class="fas fa-home me-1"></i> Главная
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="/clients" class="text-light text-decoration-none">
+                                <i class="fas fa-users me-1"></i> Клиенты
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="/applications" class="text-light text-decoration-none">
+                                <i class="fas fa-file-alt me-1"></i> Заявки
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a href="/applications/statistics" class="text-light text-decoration-none">
+                                <i class="fas fa-chart-bar me-1"></i> Статистика
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Контакты -->
+                <div class="col-md-4">
+                    <h5 class="mb-3">Контакты</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-phone me-2"></i>
+                            <span class="text-muted">+7 (999) 123-45-67</span>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-envelope me-2"></i>
+                            <span class="text-muted">info@creditsystem.ru</span>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-map-marker-alt me-2"></i>
+                            <span class="text-muted">г. Москва, ул. Примерная, 123</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <hr class="my-4 bg-secondary">
+
+            <!-- Копирайт -->
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="mb-0 text-muted">
+                        &copy; 2024 Кредитная система. Все права защищены.
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="/privacy" class="text-muted text-decoration-none me-3">
+                        Политика конфиденциальности
+                    </a>
+                    <a href="/terms" class="text-muted text-decoration-none">
+                        Условия использования
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Скрипты -->
+    <div th:fragment="scripts">
+        <!-- Bootstrap JS -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+        <!-- Кастомные скрипты -->
+        <script th:src="@{/js/main.js}"></script>
+    </div>
+</footer>
+</body>
+</html>

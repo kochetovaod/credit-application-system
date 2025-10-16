@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <!-- Подключаем head с динамическим заголовком -->
+    <th:block th:replace="~{fragments/header :: head('Просмотр заявки')}"></th:block>
+</head>
+<body>
+<!-- Подключаем навигацию -->
+<div th:replace="~{fragments/header :: navigation}"></div>
+
+<div class="container mt-4">
+    <!-- Заголовок и кнопки действий -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-file-alt me-2"></i>Просмотр заявки #<span th:text="${application.id}"></span>
+        </h1>
+        <div class="btn-group">
+            <a href="/applications" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Назад к списку
+            </a>
+            <a th:href="@{'/applications/' + ${application.id} + '/edit'}" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Редактировать
+            </a>
+            <form th:action="@{'/applications/' + ${application.id} + '/scoring'}"
+                  method="post"
+                  style="display:inline"
+                  onsubmit="return confirm('Запустить скоринг заявки?');">
+                <button type="submit" class="btn btn-info">
+                    <i class="fas fa-calculator"></i> Запустить скоринг
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Основная информация о заявке -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-info-circle me-1"></i>Основная информация о заявке
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold text-muted">ID заявки:</label>
+                            <div class="fs-5" th:text="${application.id}">1</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold text-muted">Статус:</label>
+                            <div>
+                                <th:block th:switch="${application.status}">
+                                    <span th:case="APPROVED" class="badge bg-success fs-6">Одобрено</span>
+                                    <span th:case="REJECTED" class="badge bg-danger fs-6">Отклонено</span>
+                                    <span th:case="SCORING" class="badge bg-warning fs-6">Скоринг</span>
+                                    <span th:case="NEW" class="badge bg-secondary fs-6">Новая</span>
+                                </th:block>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold text-muted">Сумма кредита:</label>
+                            <div class="fs-5 text-primary"
+                                 th:text="${#numbers.formatDecimal(application.amount, 0, 'COMMA', 2, 'POINT') + ' руб.'}">
+                                150,000.00 руб.
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3" th:if="${application.score != null}">
+                            <label class="form-label fw-bold text-muted">Скоринг балл:</label>
+                            <div class="fs-5">
+                                <span class="badge bg-info fs-6" th:text="${application.score}">75</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold text-muted">Дата создания:</label>
+                            <div class="fs-6">
+                                <i class="fas fa-calendar me-2 text-muted"></i>
+                                <span th:text="${#temporals.format(application.creationDate, 'dd.MM.yyyy HH:mm')}">
+                                        15.01.2024 10:00
+                                    </span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3" th:if="${application.decisionDate != null}">
+                            <label class="form-label fw-bold text-muted">Дата решения:</label>
+                            <div class="fs-6">
+                                <i class="fas fa-gavel me-2 text-muted"></i>
+                                <span th:text="${#temporals.format(application.decisionDate, 'dd.MM.yyyy HH:mm')}">
+                                        16.01.2024 14:30
+                                    </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Быстрые действия -->
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-info">
+                        <i class="fas fa-bolt me-1"></i>Быстрые действия
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a th:href="@{'/applications/' + ${application.id} + '/edit'}" class="btn btn-warning btn-sm">
+                            <i class="fas fa-edit me-1"></i> Редактировать заявку
+                        </a>
+                        <form th:action="@{'/applications/' + ${application.id} + '/scoring'}"
+                              method="post"
+                              onsubmit="return confirm('Запустить скоринг заявки?');">
+                            <button type="submit" class="btn btn-info btn-sm w-100">
+                                <i class="fas fa-calculator me-1"></i> Запустить скоринг
+                            </button>
+                        </form>
+
+                        <!-- Изменение статуса (только для новых заявок и скоринга) -->
+                        <div th:if="${application.status == 'NEW' or application.status == 'SCORING'}"
+                             class="btn-group" role="group">
+                            <form th:action="@{'/applications/' + ${application.id} + '/status'}"
+                                  method="post"
+                                  onsubmit="return confirm('Изменить статус на Одобрено?');">
+                                <input type="hidden" name="status" value="APPROVED">
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    <i class="fas fa-check me-1"></i> Одобрить
+                                </button>
+                            </form>
+                            <form th:action="@{'/applications/' + ${application.id} + '/status'}"
+                                  method="post"
+                                  onsubmit="return confirm('Изменить статус на Отклонено?');">
+                                <input type="hidden" name="status" value="REJECTED">
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    <i class="fas fa-times me-1"></i> Отклонить
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Информация о версии -->
+            <div class="card shadow mt-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-secondary">
+                        <i class="fas fa-code-branch me-1"></i>Системная информация
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <small class="text-muted">Версия:</small>
+                        <div class="fw-bold" th:text="${application.version} ?: '1'">1</div>
+                    </div>
+                    <div class="mb-2">
+                        <small class="text-muted">Статус заявки:</small>
+                        <div>
+                            <th:block th:switch="${application.status}">
+                                <span th:case="APPROVED" class="badge bg-success">Одобрено</span>
+                                <span th:case="REJECTED" class="badge bg-danger">Отклонено</span>
+                                <span th:case="SCORING" class="badge bg-warning">В процессе скоринга</span>
+                                <span th:case="NEW" class="badge bg-secondary">Ожидает обработки</span>
+                            </th:block>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Информация о клиенте -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-user me-1"></i>Информация о клиенте
+            </h6>
+            <a th:href="@{'/clients/' + ${application.client.id}}" class="btn btn-primary btn-sm">
+                <i class="fas fa-external-link-alt me-1"></i>Перейти к клиенту
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label fw-bold text-muted">ID клиента:</label>
+                    <div class="fw-bold" th:text="${application.client.id}">1</div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label fw-bold text-muted">Фамилия:</label>
+                    <div th:text="${application.client.lastName}">Иванов</div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label fw-bold text-muted">Имя:</label>
+                    <div th:text="${application.client.firstName}">Иван</div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label fw-bold text-muted">Паспорт:</label>
+                    <div class="font-monospace" th:text="${application.client.passportData}">AB1234567</div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3" th:if="${application.client.phoneNumber != null and application.client.phoneNumber != ''}">
+                    <label class="form-label fw-bold text-muted">Телефон:</label>
+                    <div>
+                        <i class="fas fa-phone me-2 text-muted"></i>
+                        <span th:text="${application.client.phoneNumber}">+7 (900) 123-45-67</span>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3" th:if="${application.client.email != null and application.client.email != ''}">
+                    <label class="form-label fw-bold text-muted">Email:</label>
+                    <div>
+                        <i class="fas fa-envelope me-2 text-muted"></i>
+                        <a th:href="'mailto:' + ${application.client.email}" th:text="${application.client.email}">
+                            ivanov@example.com
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3" th:if="${application.client.birthDate != null}">
+                    <label class="form-label fw-bold text-muted">Дата рождения:</label>
+                    <div>
+                        <i class="fas fa-birthday-cake me-2 text-muted"></i>
+                        <span th:text="${application.client.birthDate}">1990-01-15</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row" th:if="${application.client.age != null}">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold text-muted">Возраст:</label>
+                    <div>
+                        <i class="fas fa-user-clock me-2 text-muted"></i>
+                        <span th:text="${application.client.age} + ' лет'">34 года</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- История изменений статуса (можно добавить позже) -->
+    <div class="card shadow">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-history me-1"></i>История статусов
+            </h6>
+        </div>
+        <div class="card-body">
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-marker bg-primary"></div>
+                    <div class="timeline-content">
+                        <h6 class="mb-1">Создана</h6>
+                        <small class="text-muted" th:text="${#temporals.format(application.creationDate, 'dd.MM.yyyy HH:mm')}">
+                            15.01.2024 10:00
+                        </small>
+                        <span class="badge bg-secondary ms-2">Новая</span>
+                    </div>
+                </div>
+                <div class="timeline-item" th:if="${application.decisionDate != null}">
+                    <div class="timeline-marker"
+                         th:classappend="${application.status == 'APPROVED'} ? 'bg-success' : 'bg-danger'"></div>
+                    <div class="timeline-content">
+                        <h6 class="mb-1">Решение принято</h6>
+                        <small class="text-muted" th:text="${#temporals.format(application.decisionDate, 'dd.MM.yyyy HH:mm')}">
+                            16.01.2024 14:30
+                        </small>
+                        <span th:if="${application.status == 'APPROVED'}" class="badge bg-success ms-2">Одобрено</span>
+                        <span th:if="${application.status == 'REJECTED'}" class="badge bg-danger ms-2">Отклонено</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Подключаем футер -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<!-- Подключаем скрипты -->
+<div th:replace="~{fragments/footer :: scripts}"></div>
+
+<!-- Стили для timeline -->
+<style>
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+    .timeline-item {
+        position: relative;
+        margin-bottom: 20px;
+    }
+    .timeline-marker {
+        position: absolute;
+        left: -30px;
+        top: 5px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background-color: #6c757d;
+    }
+    .timeline-content {
+        padding: 10px;
+        border-left: 2px solid #e9ecef;
+        margin-left: 10px;
+    }
+</style>
+</body>
+</html>

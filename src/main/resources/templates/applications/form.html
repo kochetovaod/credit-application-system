@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru"
+      xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity5">
+<head>
+    <!-- Подключаем head с динамическим заголовком -->
+    <th:block th:replace="~{fragments/header :: head(${title})}"></th:block>
+</head>
+<body>
+<!-- Подключаем навигацию -->
+<div th:replace="~{fragments/header :: navigation}"></div>
+
+<div class="container mt-4">
+    <!-- Заголовок и кнопка назад -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 th:text="${title}">Форма заявки</h1>
+        <a href="/applications" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Назад к списку
+        </a>
+    </div>
+
+    <!-- Дополнительная информация для редактирования -->
+    <!-- ИСПРАВЛЕНИЕ: проверяем наличие application вместо applicationRequest.id -->
+    <div class="row mb-4" th:if="${#strings.startsWith(title, 'Редактирование')} and ${application != null}">
+        <div class="col-12">
+            <div class="card border-info">
+                <div class="card-header py-2">
+                    <h6 class="m-0 font-weight-bold text-info">
+                        <i class="fas fa-info-circle me-1"></i>Дополнительная информация
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <small class="text-muted">ID заявки:</small>
+                            <div class="fw-bold" th:text="${application.id}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted">Статус:</small>
+                            <div class="fw-bold">
+                                <th:block th:switch="${application.status}">
+                                    <span th:case="APPROVED" class="badge bg-success">Одобрено</span>
+                                    <span th:case="REJECTED" class="badge bg-danger">Отклонено</span>
+                                    <span th:case="SCORING" class="badge bg-warning">Скоринг</span>
+                                    <span th:case="NEW" class="badge bg-secondary">Новая</span>
+                                </th:block>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted">Дата создания:</small>
+                            <div class="fw-bold" th:text="${#temporals.format(application.creationDate, 'dd.MM.yyyy HH:mm')}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Карточка с формой -->
+    <div class="card shadow">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary" th:text="'Данные заявки'">
+                Данные заявки
+            </h6>
+        </div>
+        <div class="card-body">
+            <!-- ИСПРАВЛЕНИЕ: для редактирования используем другой URL -->
+            <form th:action="${#strings.startsWith(title, 'Редактирование')} ?
+                                 @{/applications/{id}(id=${application.id})} :
+                                 @{/applications}"
+                  th:object="${applicationRequest}" method="post">
+
+                <div class="row">
+                    <!-- Паспортные данные клиента -->
+                    <div class="col-md-6 mb-3">
+                        <label for="passportData" class="form-label fw-bold">
+                            <i class="fas fa-passport me-1"></i>Паспортные данные клиента
+                        </label>
+                        <input type="text" th:field="*{passportData}"
+                               class="form-control"
+                               id="passportData"
+                               placeholder="AB1234567"
+                               required
+                               th:readonly="${#strings.startsWith(title, 'Редактирование')}">
+                        <div class="form-text">
+                                <span th:if="${#strings.startsWith(title, 'Редактирование')}">
+                                    Паспортные данные нельзя изменить при редактировании
+                                </span>
+                            <span th:if="${!#strings.startsWith(title, 'Редактирование')}">
+                                    Введите паспортные данные существующего клиента
+                                </span>
+                        </div>
+                        <div class="text-danger small mt-1"
+                             th:if="${#fields.hasErrors('passportData')}"
+                             th:errors="*{passportData}"></div>
+                    </div>
+
+                    <!-- Сумма кредита -->
+                    <div class="col-md-6 mb-3">
+                        <label for="amount" class="form-label fw-bold">
+                            <i class="fas fa-money-bill-wave me-1"></i>Сумма кредита
+                        </label>
+                        <div class="input-group">
+                            <input type="number" th:field="*{amount}"
+                                   class="form-control"
+                                   id="amount"
+                                   placeholder="100000.00"
+                                   step="0.01"
+                                   min="0.01"
+                                   required>
+                            <span class="input-group-text">₽</span>
+                        </div>
+                        <div class="form-text">Минимальная сумма: 0.01 руб.</div>
+                        <div class="text-danger small mt-1"
+                             th:if="${#fields.hasErrors('amount')}"
+                             th:errors="*{amount}"></div>
+                    </div>
+                </div>
+
+                <!-- Информация о клиенте (если клиент найден) -->
+                <!-- ИСПРАВЛЕНИЕ: используем application.client если есть -->
+                <div class="row mt-3" th:if="${application != null and application.client != null}">
+                    <div class="col-12">
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading">
+                                <i class="fas fa-user-check me-1"></i>Информация о клиенте
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <strong>Клиент:</strong>
+                                    <span th:text="${application.client.firstName + ' ' + application.client.lastName}"></span>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Телефон:</strong>
+                                    <span th:text="${application.client.phoneNumber} ?: 'Не указан'"></span>
+                                </div>
+                                <div class="col-md-4">
+                                    <strong>Email:</strong>
+                                    <span th:text="${application.client.email} ?: 'Не указан'"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Предупреждение если клиент не найден (только при создании) -->
+                <div class="row mt-3" th:if="${!#strings.startsWith(title, 'Редактирование')} and ${clientNotFound != null}">
+                    <div class="col-12">
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Клиент с указанными паспортными данными не найден.
+                            <a th:href="@{/clients/new}" class="alert-link">Создать нового клиента</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Кнопки действий -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a href="/applications" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Отмена
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i>
+                                <span th:text="${#strings.startsWith(title, 'Редактирование')} ?
+                                                   'Обновить заявку' : 'Создать заявку'">
+                                        Создать заявку
+                                    </span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Быстрые ссылки -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-secondary">
+                <div class="card-header py-2">
+                    <h6 class="m-0 font-weight-bold text-secondary">
+                        <i class="fas fa-bolt me-1"></i>Быстрые действия
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex gap-2 flex-wrap">
+                        <a href="/clients" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-users me-1"></i> Список клиентов
+                        </a>
+                        <a href="/clients/new" class="btn btn-outline-success btn-sm">
+                            <i class="fas fa-user-plus me-1"></i> Новый клиент
+                        </a>
+                        <a href="/applications" class="btn btn-outline-info btn-sm">
+                            <i class="fas fa-list me-1"></i> Все заявки
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Подключаем футер -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<!-- Подключаем скрипты -->
+<div th:replace="~{fragments/footer :: scripts}"></div>
+
+<!-- Скрипт для проверки клиента по паспорту (только при создании) -->
+<script th:if="${!#strings.startsWith(title, 'Редактирование')}">
+    document.getElementById('passportData').addEventListener('blur', function() {
+        const passportData = this.value;
+        if (passportData.length > 0) {
+            // Здесь можно добавить AJAX запрос для проверки клиента
+            console.log('Проверка клиента с паспортом:', passportData);
+        }
+    });
+</script>
+</body>
+</html>

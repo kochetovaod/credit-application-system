@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ru">
+<head>
+    <!-- Подключаем head с передачей заголовка -->
+    <th:block th:replace="~{fragments/header :: head('Панель управления')}"></th:block>
+</head>
+<!-- Подключаем навигацию -->
+<body>
+<div th:replace="~{fragments/header :: navigation}"></div>
+
+
+<div class="container mt-4">
+    <h1>Панель управления</h1>
+
+    <!-- Быстрые действия -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-end mb-3">
+                <a href="/clients/new" class="btn btn-primary me-2">
+                    <i class="fas fa-user-plus"></i> Добавить клиента
+                </a>
+                <a href="/applications/new" class="btn btn-success">
+                    <i class="fas fa-plus-circle"></i> Новая заявка
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статистика -->
+    <div class="row mb-4">
+        <!-- Всего клиентов -->
+        <div th:replace="~{fragments/card :: card('Всего клиентов', ${totalClients}, 'primary')}"></div>
+
+        <!-- Всего заявок -->
+        <div th:replace="~{fragments/card :: card('Всего заявок', ${totalApplications}, 'success')}"></div>
+
+        <!-- Одобренные заявки -->
+        <div th:replace="~{fragments/card :: card('Одобренные заявки', ${approvedApplications}, 'info')}"></div>
+
+        <!-- Новые заявки -->
+        <div th:replace="~{fragments/card :: card('Новые заявки', ${newApplications}, 'warning')}"></div>
+    </div>
+
+    <!-- Последние заявки и быстрые действия -->
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Последние заявки</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered" th:if="${not #lists.isEmpty(recentApplications)}">
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Клиент</th>
+                                <th>Сумма</th>
+                                <th>Статус</th>
+                                <th>Дата</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="app : ${recentApplications}">
+                                <td th:text="${app.id}">1</td>
+                                <td th:text="${app.client.firstName + ' ' + app.client.lastName}">Иван Петров</td>
+                                <td th:text="${#numbers.formatDecimal(app.amount, 0, 'COMMA', 2, 'POINT') + ' руб.'}">150,000.00 руб.</td>
+                                <td>
+                                    <span th:if="${app.status == 'APPROVED'}" class="badge bg-success" th:text="${app.status}">APPROVED</span>
+                                    <span th:if="${app.status == 'REJECTED'}" class="badge bg-danger" th:text="${app.status}">REJECTED</span>
+                                    <span th:if="${app.status == 'SCORING'}" class="badge bg-warning" th:text="${app.status}">SCORING</span>
+                                    <span th:if="${app.status == 'NEW'}" class="badge bg-secondary" th:text="${app.status}">NEW</span>
+                                </td>
+                                <td th:text="${#temporals.format(app.creationDate, 'dd.MM.yyyy HH:mm')}">15.01.2024 10:00</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        <p th:if="${#lists.isEmpty(recentApplications)}" class="text-muted">Нет данных для отображения</p>
+                    </div>
+                    <a href="/applications" class="btn btn-primary btn-sm mt-2">Все заявки</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Быстрые действия</h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        <a href="/clients/new" class="list-group-item list-group-item-action">
+                            <i class="fas fa-user-plus me-2"></i>Добавить клиента
+                        </a>
+                        <a href="/applications/new" class="list-group-item list-group-item-action">
+                            <i class="fas fa-plus-circle me-2"></i>Создать заявку
+                        </a>
+                        <a href="/applications" class="list-group-item list-group-item-action">
+                            <i class="fas fa-clock me-2"></i>Все заявки
+                        </a>
+                        <a href="/applications/statistics" class="list-group-item list-group-item-action">
+                            <i class="fas fa-chart-bar me-2"></i>Статистика
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<!-- Подключаем скрипты -->
+<div th:replace="~{fragments/footer :: scripts}"></div>
+</body>
+</html>
